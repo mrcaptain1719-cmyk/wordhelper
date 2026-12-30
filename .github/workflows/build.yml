@@ -1,0 +1,21 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.7'}
+      - run: |
+          unzip WordHelper.zip
+          cd WordHelper
+          echo >> app/src/main/assets/words.txt
+          curl -fL https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt | cut -d' ' -f1 | grep -E '^[a-z]+$' | head -n 40000 >> app/src/main/assets/words.txt
+          gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WordHelper
+          path: WordHelper/app/build/outputs/apk/debug/app-debug.apk
